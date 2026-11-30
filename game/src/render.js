@@ -468,24 +468,33 @@ export function createRenderer(canvas) {
   }
 
   function drawButtons(input) {
-    // v3 tidy-up (visual only — every button's x/y/w/h is untouched, so
+    // v3.1 tidy-up (visual only — every button's x/y/w/h is untouched, so
     // the hit areas in input.js agree exactly with what is drawn):
     // each player's 7 buttons sit on one thin dark panel, the panel's
     // edge carries that player's colour, and the buttons share one clean
     // fill + border treatment instead of the flat noisy v1/v2 look.
-    // Panels sit at y 644..710: below the meter bars (630..642), above
-    // nothing — no text is added anywhere near the strip.
+    // Panels sit at y 644..706 with a 14px inset from the left, right and
+    // bottom edges of the 1280x720 frame, so the wooden floor shows all
+    // around them; the top stays at 644, just below the meter bars
+    // (630..642). The 1px accent edge along each button's top (v3) is
+    // gone — it doubled the panel outline. An unpressed button's border
+    // is drawn at 60% opacity; a held button's gold border stays full
+    // opacity, so the pressed state still pops.
     for (let p = 0; p < 2; p++) {
       const group = input.buttons.filter((b) => b.player === p);
       const gx = Math.min(...group.map((b) => b.x));
       const gw = Math.max(...group.map((b) => b.x + b.w)) - gx;
       const accent = p === 0 ? '#ff7b1c' : '#35c4ff';
+      // Panel edges: 14px in from the frame on the outer side and the
+      // bottom; 6px of padding past the outermost button on the inner side.
+      const px = p === 0 ? 14 : gx - 6;
+      const pr = p === 0 ? gx + gw + 6 : 1280 - 14;
       ctx.fillStyle = 'rgba(10,5,9,0.62)';
-      rr(ctx, gx - 6, 644, gw + 12, 66, 10); ctx.fill();
+      rr(ctx, px, 644, pr - px, 62, 10); ctx.fill();
       ctx.strokeStyle = accent;
       ctx.globalAlpha = 0.55;
       ctx.lineWidth = 2;
-      rr(ctx, gx - 6, 644, gw + 12, 66, 10); ctx.stroke();
+      rr(ctx, px, 644, pr - px, 62, 10); ctx.stroke();
       ctx.globalAlpha = 1;
     }
     for (const b of input.buttons) {
@@ -495,20 +504,9 @@ export function createRenderer(canvas) {
       rr(ctx, b.x, b.y, b.w, b.h, 8); ctx.fill();
       ctx.strokeStyle = held ? '#ffd166' : accent;
       ctx.lineWidth = held ? 3 : 2;
+      if (!held) ctx.globalAlpha = 0.6;
       rr(ctx, b.x, b.y, b.w, b.h, 8); ctx.stroke();
-      if (!held) {
-        // A thin accent edge along the button's top: one consistent
-        // highlight, so the strip reads as two grouped rows, not 14
-        // loose rectangles.
-        ctx.strokeStyle = accent;
-        ctx.globalAlpha = 0.45;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(b.x + 10, b.y + 2);
-        ctx.lineTo(b.x + b.w - 10, b.y + 2);
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
+      ctx.globalAlpha = 1;
       text(ctx, b.label, b.x + b.w / 2, b.y + b.h / 2 + 1, '900 15px Arial, sans-serif', held ? '#1c1210' : '#ffffff', 'center');
     }
     // No P1/P2 captions: the orange (left) and blue (right) button borders
@@ -573,6 +571,12 @@ export function createRenderer(canvas) {
     const w = g.winner;
     text(ctx, w ? w.def.name + ' WINS!' : 'DRAW!', 640, 250, '900 88px "Arial Black", Arial, sans-serif', '#ffd166', 'center', 'rgba(20,8,4,0.95)');
     if (w) text(ctx, w.def.fullName + ' takes the match ' + w.roundsWon + '–' + g.loser.roundsWon, 640, 322, '900 26px Arial, sans-serif', '#ffffff', 'center', 'rgba(20,8,4,0.9)');
+    // v3.1: the final score as one big gold element, centred in the free
+    // gap between the subline (y 322) and the REMATCH button (y 390..450)
+    // — nothing else sits there, so it cannot cover text or buttons.
+    // text() uses a middle baseline: 40px at y 362 spans ~342..382, clear
+    // of the subline's bottom (~335) and the button's top (390).
+    if (w) text(ctx, w.roundsWon + '–' + g.loser.roundsWon, 640, 362, '900 40px "Arial Black", Arial, sans-serif', '#ffd166', 'center', 'rgba(20,8,4,0.95)');
     const pulse = 1 + Math.sin(frame * 0.12) * 0.04;
     ctx.save();
     ctx.translate(640, 420); ctx.scale(pulse, pulse);

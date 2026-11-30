@@ -20,23 +20,30 @@ export function stageShot(name, g) {
   if (name === 'fight') {
     g.screen = 'fight';
     g.round = 1;
-    g.timerFrames = 47 * 60;
-    f1.resetMatch(545); f2.resetMatch(665);
-    f1.hp = 78; f2.hp = 64;
-    f1.meter = 62; f2.meter = 38;
+    g.timerFrames = 40 * 60;
+    // v3.1: Frost has just thrown her ice shard and Ember reels from the
+    // hit. The fighters stand cleanly apart (410/630: ~105px between the
+    // nearest body parts, torsos ~150px apart) with the cyan shard
+    // mid-flight in the gap at x 505 — clear of the sun (centre 640,430)
+    // and of both bodies — so the action reads in one glance.
+    f1.resetMatch(410); f2.resetMatch(630);
+    f1.hp = 72; f2.hp = 84;
+    f1.meter = 62; f2.meter = 24;
     f1.roundsWon = 0; f2.roundsWon = 0;
-    // Ember mid heavy-kick, Frost reeling from the hit: spark, damage
-    // number and a 2-hit combo callout all in one readable frame.
-    // v2: spark at the bigger Frost's visual chest, number above her
-    // visible head (scaled heights, not the old logical ones).
-    f1.state = 'attack'; f1.attackId = 'heavy'; f1.stateT = 10; f1.facing = 1;
-    f2.state = 'hit'; f2.stateT = 4; f2.flashT = 4; f2.facing = -1;
-    f1.comboHits = 2; f1.comboTimer = 60;
-    effects.spark(648, GROUND_Y - 132, 'strike', 2);
-    effects.spark(648, GROUND_Y - 132, 'strike', 1);
-    effects.damageNumber(665, GROUND_Y - 240, '13', '#ffe066');
-    // The "2 HITS!" callout is drawn by the HUD from comboHits; adding it
-    // here too printed it twice on top of itself.
+    // Ember mid-hit (flash + arms thrown back, damage number above his
+    // flame hair); Frost in her special wind-up, palms about to open.
+    // stateT 8 < startup 12 on purpose: at stateT 12 her extended palms
+    // + glow orb would sit exactly where the shard flies.
+    f1.state = 'hit'; f1.stateT = 4; f1.flashT = 4; f1.facing = 1;
+    f2.state = 'attack'; f2.attackId = 'special'; f2.stateT = 8; f2.facing = -1;
+    combat.projectiles.push({
+      x: 505, y: GROUND_Y - 96, vx: -10.5, owner: f2, kind: 'shard', damage: 10, t: 6,
+    });
+    // Spark at Ember's visual chest, number above his head (raised to
+    // GROUND_Y - 280 so it clears his taller flame hair).
+    effects.spark(435, GROUND_Y - 132, 'strike', 2);
+    effects.spark(435, GROUND_Y - 132, 'strike', 1);
+    effects.damageNumber(425, GROUND_Y - 280, '10', '#ffe066');
     g.banner = null;
     return;
   }

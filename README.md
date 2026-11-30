@@ -1,4 +1,4 @@
-# Pixel Brawl — Ember vs Frost
+# Ember vs Frost — Best of 3, 60 Seconds a Round
 
 [![make.fun](https://make.fun/badge/best-two-player-fighting-game-20261129-1200.svg)](https://make.fun/c/best-two-player-fighting-game-20261129-1200)
 [![rank](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/Maulidian14/pixel-brawl-2p/rank.svg)](https://make.fun/c/best-two-player-fighting-game-20261129-1200)
@@ -9,7 +9,7 @@ browser from static files. Built for the [make.fun best two-player fighting
 game bounty](https://make.fun/c/best-two-player-fighting-game-20261129-1200).
 
 **Ember the Forge-Brawler** (slow feet, heavy fists, long reach) faces
-**Frost the Gale-Striker** (fast feet, fast jab, chilling shard) on a sunset
+**Frost the Gale-Striker** (fast feet, fast jab, ice shard) on a sunset
 dojo rooftop. Best of 3 rounds, 60 seconds a round.
 
 ## How to play
