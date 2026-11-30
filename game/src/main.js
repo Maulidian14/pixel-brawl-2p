@@ -1,7 +1,7 @@
 // Pixel Brawl — Ember vs Frost: boot and the one loop. Input is read every
 // frame, the world advances in fixed 1/60 s steps, and the renderer paints
 // what is there. The game moves between screens: title, intro, fight,
-// roundEnd, matchEnd (plus paused). A ?shot=title|fight|special|ko query
+// roundEnd, matchEnd (plus paused). A ?shot=title|fight|special|match query
 // stages that scene frozen for a screenshot instead of running the loop,
 // and ?demo=1 starts a CPU-vs-human match at once.
 // ?shot=… stages a scene frozen for screenshots; ?demo=1 starts at once.

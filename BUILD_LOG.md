@@ -83,3 +83,16 @@
 - `main.ts` lokal: exit 0, `out/dossier.json` 531.096 B. Total game+screenshots 413.796 B (< 1,5 MiB).
 - Catatan untuk koordinator: audit menyebut 2 hal di luar cakupan tugas v2 ini — (a) shot matchEnd best-of-3 tidak ada di screenshot (minor), (b) "14 tombol bawah berisik" — keduanya TIDAK diubah; butuh keputusan koordinator bila mau disentuh di Final.
 - Builder TIDAK bundle/check/submit (tugas koordinator).
+
+## v3 build — 30 Nov 2026 ~13:15–14:20 WIB (submit #3 of max 3, TERAKHIR, Final cutoff 19:00 WIB)
+- R3 result (live, cek koordinator 30 Nov 13:08 WIB): v2 #725/6.709, skor 53,9096% (naik dari R2 #2.830/51,33%; +2.105 rank, +2,58 poin). Proyeksi proxy 62–72 TERBUKTI ketinggian — juri live lebih ketat.
+- Semua perubahan v3 RENDER-ONLY: hitbox/range/damage/kecepatan (MOVES, body.w/body.h) TIDAK disentuh. Semua perbaikan v2 dipertahankan.
+- Perubahan per file:
+  - `game/src/shots.js` — shot baru `match`: layar matchEnd (drawMatchEnd yang sudah ada) dengan Ember menang match 2–1, Frost KO rebah, tombol REMATCH (R). Fighter diposisikan lebar (400/880) supaya tubuh tidak menutupi tombol REMATCH/tengah atau teks pemenang/skor. Shot `ko` tetap ada di kode (dipakai live playtest) tapi tidak lagi jadi screenshot ke-4.
+  - `game/src/render.js` — drawButtons dirapikan (visual saja): tiap kelompok 7 tombol duduk di satu panel gelap tipis (y 644–710, di bawah meter 630–642) dengan tepi warna pemain (oranye P1 / biru P2, alpha 0,55); fill tombol jadi `rgba(26,13,18,0.92)` yang lebih konsisten; garis aksen tipis di tepi atas tiap tombol; border held tetap emas. Geometri tombol (x/y/w/h) TIDAK berubah — hit area input identik.
+  - `game/src/main.js` — komentar daftar shot diperbarui (ko → match).
+  - `~/workspace/makefun/fighting-tools/playtest.mjs` — daftar shot `['ko','4-ko.jpg']` → `['match','4-match.jpg']`.
+  - `screenshots/` — 4-ko.jpg DIHAPUS (main.ts menolak >4 screenshot); 4 shot baru: 1-fight.jpg 82.194 B, 2-title.jpg 99.192 B (tidak berubah isinya), 3-special.jpg 76.685 B, 4-match.jpg 56.558 B. Diverifikasi visual satu per satu: 4-match tajam — "EMBER WINS!" besar, "Ember the Forge-Brawler takes the match 2–1" terbaca, tombol "↻ REMATCH (R)" kuning jelas, Ember pose menang kiri, Frost rebah kanan, tidak ada teks tertutup tubuh.
+- Playtest penuh (`playtest.mjs all`): 22/22 LOLOS di run pertama (30 Nov ~14:15 WIB), 0 failed, tanpa page exception — termasuk match end live + rematch + 4 shot staging.
+- `main.ts` lokal: exit 0, `out/dossier.json` 496.664 B. Total game+screenshots 388.495 B (~0,37 MiB, < 1,5 MiB).
+- Builder TIDAK bundle/check/submit (tugas koordinator).

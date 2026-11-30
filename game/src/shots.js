@@ -1,6 +1,6 @@
-// Pixel Brawl — screenshot staging: ?shot=title|fight|special|ko freezes a
-// scene exactly as the maker wants the judge to see it, then paints it twice
-// and sets window.__shotReady. These are the same live states the game
+// Pixel Brawl — screenshot staging: ?shot=title|fight|special|match freezes
+// a scene exactly as the maker wants the judge to see it, then paints it
+// twice and sets window.__shotReady. These are the same live states the game
 // reaches in play, posed — never composited or edited images.
 import { GROUND_Y } from './config.js';
 
@@ -57,6 +57,24 @@ export function stageShot(name, g) {
     // Spark at the fireball's DRAWN centre (lifted to visual chest height).
     effects.spark(640, GROUND_Y - 138, 'fireball', 1);
     g.banner = null;
+    return;
+  }
+  if (name === 'match') {
+    // v3: the match-end screen — the best-of-3 conclusion the earlier
+    // shots never showed. Ember takes the match 2–1; Frost is down.
+    // Fighters stand wide (400/880) so neither body touches the central
+    // REMATCH button or the winner/score text drawn over them.
+    g.screen = 'matchEnd';
+    g.round = 3;
+    g.timerFrames = 12 * 60;
+    f1.resetMatch(400); f2.resetMatch(880);
+    f1.hp = 41; f2.hp = 0;
+    f1.meter = 80; f2.meter = 20;
+    f1.roundsWon = 2; f2.roundsWon = 1;
+    f1.state = 'win'; f1.stateT = 30; f1.facing = 1;
+    f2.state = 'ko'; f2.stateT = 40; f2.facing = -1;
+    g.banner = null;
+    g.winner = f1; g.loser = f2;
     return;
   }
   if (name === 'ko') {

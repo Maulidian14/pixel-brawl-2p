@@ -468,13 +468,47 @@ export function createRenderer(canvas) {
   }
 
   function drawButtons(input) {
+    // v3 tidy-up (visual only — every button's x/y/w/h is untouched, so
+    // the hit areas in input.js agree exactly with what is drawn):
+    // each player's 7 buttons sit on one thin dark panel, the panel's
+    // edge carries that player's colour, and the buttons share one clean
+    // fill + border treatment instead of the flat noisy v1/v2 look.
+    // Panels sit at y 644..710: below the meter bars (630..642), above
+    // nothing — no text is added anywhere near the strip.
+    for (let p = 0; p < 2; p++) {
+      const group = input.buttons.filter((b) => b.player === p);
+      const gx = Math.min(...group.map((b) => b.x));
+      const gw = Math.max(...group.map((b) => b.x + b.w)) - gx;
+      const accent = p === 0 ? '#ff7b1c' : '#35c4ff';
+      ctx.fillStyle = 'rgba(10,5,9,0.62)';
+      rr(ctx, gx - 6, 644, gw + 12, 66, 10); ctx.fill();
+      ctx.strokeStyle = accent;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 2;
+      rr(ctx, gx - 6, 644, gw + 12, 66, 10); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
     for (const b of input.buttons) {
       const held = input['p' + (b.player + 1)].held[b.action];
-      ctx.fillStyle = held ? 'rgba(255,209,102,0.95)' : 'rgba(12,6,10,0.75)';
+      const accent = b.player === 0 ? '#ff7b1c' : '#35c4ff';
+      ctx.fillStyle = held ? 'rgba(255,209,102,0.95)' : 'rgba(26,13,18,0.92)';
       rr(ctx, b.x, b.y, b.w, b.h, 8); ctx.fill();
-      ctx.strokeStyle = b.player === 0 ? '#ff7b1c' : '#35c4ff';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = held ? '#ffd166' : accent;
+      ctx.lineWidth = held ? 3 : 2;
       rr(ctx, b.x, b.y, b.w, b.h, 8); ctx.stroke();
+      if (!held) {
+        // A thin accent edge along the button's top: one consistent
+        // highlight, so the strip reads as two grouped rows, not 14
+        // loose rectangles.
+        ctx.strokeStyle = accent;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(b.x + 10, b.y + 2);
+        ctx.lineTo(b.x + b.w - 10, b.y + 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
       text(ctx, b.label, b.x + b.w / 2, b.y + b.h / 2 + 1, '900 15px Arial, sans-serif', held ? '#1c1210' : '#ffffff', 'center');
     }
     // No P1/P2 captions: the orange (left) and blue (right) button borders
