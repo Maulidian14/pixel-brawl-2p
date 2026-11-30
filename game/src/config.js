@@ -4,6 +4,15 @@
 export const VIEW_W = 1280;
 export const VIEW_H = 720;
 export const GROUND_Y = 620;
+// Render-only scale (v2): fighters are DRAWN 1.5x bigger so they fill the
+// frame (~30% of its height instead of ~15%). Combat never reads this —
+// hitboxes, ranges and speeds still use body.w/body.h, so the fight plays
+// exactly like v1; only the picture got bigger.
+export const RENDER_SCALE = 1.5;
+// Projectiles fly at chest height in logic (GROUND_Y - 96); the drawn
+// fireball/shard is lifted by this many px so it sits at the bigger
+// fighters' visual chest instead of their knees. Draw offset only.
+export const PROJECTILE_DRAW_LIFT = 42;
 export const GRAVITY = 0.7;
 export const JUMP_VEL = -13.5;
 export const WALK_SPEED = { ember: 3.4, frost: 4.3 };

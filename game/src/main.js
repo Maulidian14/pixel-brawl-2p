@@ -43,8 +43,8 @@ for (const a of ['left', 'right', 'jump', 'block', 'jab', 'heavy', 'special']) {
   cpuInput.pressed[a] = false;
 }
 
-const f1 = createFighter(FIGHTERS.ember, 320, 1);
-const f2 = createFighter(FIGHTERS.frost, 960, -1);
+const f1 = createFighter(FIGHTERS.ember, 210, 1);
+const f2 = createFighter(FIGHTERS.frost, 1070, -1);
 
 const g = {
   screen: 'title',

@@ -55,3 +55,31 @@
   3. Check: node cli/makefun.mjs check --kit . --repo ~/workspace/makefun/fighting-01 --transcripts ~/workspace/makefun/fighting-tools/transcripts.tar.gz — must be clean before submitting.
   4. Submit: node cli/makefun.mjs submit --competition best-two-player-fighting-game-20261129-1200 --repo-url https://github.com/Maulidian14/pixel-brawl-2p --commit 2c3adb1bf1a843f59aae46f50020346eb06df0a8 --title "Pixel Brawl — Ember vs Frost" --bundle ~/workspace/makefun/fighting-tools/transcripts.tar.gz --keypair ~/workspace/makefun/gta6-01/makefun-keypair.json — then verify with `status --submission <id>`.
 - R1 cutoff: 30 Nov 2026 01:00 WIB. This is submit #1 of max 3; ≥1 slot saved for the Final.
+
+## Submission — DONE by coordinator (parent session b804bf79), 29 Nov ~19:59 WIB
+- Submitted: 29 Nov 2026 19:38:40 UTC (02:38? no — 12:38:40 UTC = 19:38:40 WIB), well before R1 cutoff 30 Nov 01:00 WIB.
+- Submission ID: 01a22750-8ce4-70de-97f9-d9117922890f (submit #1 of max 3; 2 slots saved, ≥1 for Final).
+- Title: "Pixel Brawl — Ember vs Frost". Repo: https://github.com/Maulidian14/pixel-brawl-2p @ 227963a60af2b78a90c58a563615f317c9f4986a (public, MIT, created after open).
+- Bundle: ~/workspace/makefun/fighting-tools/transcripts.tar.gz (310,259 B, sha256 fdf11fdda5ef2fe873fbfcf2657ca59ed8d1e7808df65fcb6f3d4027071b8fef) — 2 sessions (builder 09ae5283, 65 turns; coordinator b804bf79, 17 turns), 2 usage rows attached, prompt-origin scheduled. Pre-opening session fff3257d EXCLUDED (--no-discover + explicit --session files).
+- Local check: 16 passed, 0 failed, 6 skipped (thinking_own_work 99.3%, reproduces, revised, in_window, fresh, priced all pass).
+- Server status (verified 19:59 WIB): "scored, outcome not decided yet", stage checked; all server checks pass (account_wallet, repo_owner, repo_public, license_osi, repo_created_after_open, commit_in_repo, duplicate_snapshot, security_audit, repo_readme, transcripts, thinking_committed — bundle sha256 matches signed entry message). Cover screenshot visually verified by coordinator: real fight render, health bars, timer 47, "2 HITS!" + damage 13, hit flash.
+- R1 judging after cutoff 30 Nov 01:00 WIB; result due 15 Dec 2026. Claim code: chat only, NOT in this file.
+- Note: submit used --repo-url (GitHub repo public + verified) per builder handoff and turkey precedent; the local check's source-bundle note describes the no-GitHub-repo fallback only.
+
+## v2 build — 30 Nov 2026 ~09:50–10:00 WIB (submit #2 of max 3, R3 cutoff 13:00 WIB)
+- R2 result (live, cek koordinator 30 Nov ~08:45 WIB): #2.830/5.396, skor 51,3333% (sama persis dengan R1; rank turun karena field membesar). Proxy Gemini v1: 52/100 (kriteria 1=65, 2=45, 3=35, 4=25, 5=90). Audit lengkap: FIGHTING-V2-AUDIT.md.
+- Semua perubahan v2 adalah RENDER-ONLY: hitbox/range/damage/kecepatan (body.w/body.h, MOVES) TIDAK disentuh. Konstanta baru `RENDER_SCALE = 1.5` dan `PROJECTILE_DRAW_LIFT = 42` di config.js.
+- Perubahan per file:
+  - `game/src/config.js` — `RENDER_SCALE`, `PROJECTILE_DRAW_LIFT`.
+  - `game/src/render.js` — fighter digambar 1,5x (kepala ~30% tinggi frame); stage dipadatkan (pegunungan naik, matahari di lembah, torii lebih tinggi); hit-flash putih total → warna dicerahkan 40% + outline siluet warna aksen + star burst di dada; fireball/shard ~2x + trail api/es + digambar di tinggi dada visual; label meter 17px + stroke gelap (tetap di atas fighter); combo callout 46px + pop scale di atas kepala; Ember torso 60 + rambut api lebih tinggi/liar; Frost torso 34 + kristal es di bahu; overlay burn/slow diskalakan ke tubuh gambar.
+  - `game/src/combat.js` — posisi spark/damage-number mengikuti tubuh gambar (kosmetik saja); duplikat floating "X HITS!" dihapus (callout HUD satu-satunya); spark kena projectile ikut lift visual.
+  - `game/src/particles.js` — damage number 26px → 40px + pop 1,45x di frame awal.
+  - `game/src/shots.js` — posisi staging spark/number disesuaikan ke tinggi visual; posisi title 210/1070 (kepala tidak lagi tertutup teks kontrol).
+  - `game/src/main.js` — posisi awal title 210/1070 (alasan sama).
+  - `screenshots/` — 4 shot diregenerate (lihat bawah).
+  - `FIGHTING-V2-AUDIT.md` — audit R2 + data banding proxy judge (koordinator).
+- Playtest headless (`~/workspace/makefun/fighting-tools/playtest.mjs all`): 24/24 LOLOS di run final (30 Nov ~10:00 WIB). Satu FAIL flaky di run pertama ("fireball seen: false" — jendela polling CDP terlewat, meter tetap terpakai 100→50); run ulang play-only 20/20, lalu run final all 24/24 bersih, tanpa page exception.
+- Screenshots baru (1280×720 JPEG, ≤256 KiB): 1-fight.jpg 81.904 B, 2-title.jpg 99.192 B, 3-special.jpg 76.598 B, 4-ko.jpg 84.299 B. Diverifikasi visual: fighter besar, Frost tetap biru saat kena hit, fireball besar di dada, "2 HITS!"/"13" besar, label "ICE SHARD" terbaca di atas tubuh rebah.
+- `main.ts` lokal: exit 0, `out/dossier.json` 531.096 B. Total game+screenshots 413.796 B (< 1,5 MiB).
+- Catatan untuk koordinator: audit menyebut 2 hal di luar cakupan tugas v2 ini — (a) shot matchEnd best-of-3 tidak ada di screenshot (minor), (b) "14 tombol bawah berisik" — keduanya TIDAK diubah; butuh keputusan koordinator bila mau disentuh di Final.
+- Builder TIDAK bundle/check/submit (tugas koordinator).

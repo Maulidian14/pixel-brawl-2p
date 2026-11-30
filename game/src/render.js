@@ -3,7 +3,7 @@
 // screen and the on-screen buttons. The judge reads the game mostly through
 // its screenshots, so this file is where readability is won: big health
 // bars, big names, fighters that fill the frame, and a K.O. you cannot miss.
-import { GROUND_Y, MAX_HP, MAX_METER, SPECIAL_COST, STAGE, VIEW_W, VIEW_H } from './config.js';
+import { GROUND_Y, MAX_HP, MAX_METER, PROJECTILE_DRAW_LIFT, RENDER_SCALE, SPECIAL_COST, STAGE, VIEW_W, VIEW_H } from './config.js';
 
 function rr(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -41,34 +41,38 @@ export function createRenderer(canvas) {
     sky.addColorStop(1, STAGE.skyLow);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, VIEW_W, GROUND_Y + 4);
-    // Low sun with a slow pulse.
+    // Low sun with a slow pulse. It sits in a valley of the far ridge so
+    // it stays visible above the (now taller) mountains.
     const pulse = 1 + Math.sin(t * 0.02) * 0.02;
     ctx.fillStyle = STAGE.sun;
     ctx.beginPath();
-    ctx.arc(640, 470, 92 * pulse, 0, Math.PI * 2);
+    ctx.arc(640, 430, 100 * pulse, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 0.25;
     ctx.beginPath();
-    ctx.arc(640, 470, 130 * pulse, 0, Math.PI * 2);
+    ctx.arc(640, 430, 140 * pulse, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
     // Far mountains, then nearer ones, then a torii gate silhouette.
+    // v2: the ridge is raised so the empty sky band shrinks — the bigger
+    // fighters now meet the mountains instead of floating under a void.
     ctx.fillStyle = STAGE.mountainFar;
     ctx.beginPath();
-    ctx.moveTo(0, 560); ctx.lineTo(180, 420); ctx.lineTo(360, 560); ctx.lineTo(520, 450);
-    ctx.lineTo(700, 560); ctx.lineTo(900, 430); ctx.lineTo(1080, 560); ctx.lineTo(1280, 470);
+    ctx.moveTo(0, 600); ctx.lineTo(180, 340); ctx.lineTo(360, 600); ctx.lineTo(520, 470);
+    ctx.lineTo(700, 600); ctx.lineTo(900, 350); ctx.lineTo(1080, 600); ctx.lineTo(1280, 390);
     ctx.lineTo(1280, 620); ctx.lineTo(0, 620); ctx.closePath(); ctx.fill();
     ctx.fillStyle = STAGE.mountainNear;
     ctx.beginPath();
-    ctx.moveTo(0, 600); ctx.lineTo(240, 500); ctx.lineTo(480, 600); ctx.lineTo(760, 510);
-    ctx.lineTo(1020, 600); ctx.lineTo(1280, 520); ctx.lineTo(1280, 620); ctx.lineTo(0, 620);
+    ctx.moveTo(0, 620); ctx.lineTo(240, 430); ctx.lineTo(480, 620); ctx.lineTo(760, 440);
+    ctx.lineTo(1020, 620); ctx.lineTo(1280, 450); ctx.lineTo(1280, 620); ctx.lineTo(0, 620);
     ctx.closePath(); ctx.fill();
-    // Torii gate, left of centre, dark against the sun.
+    // Torii gate, left of centre, dark against the sun — taller now, to
+    // match the raised ridge.
     ctx.fillStyle = '#241428';
-    ctx.fillRect(150, 470, 14, 130);
-    ctx.fillRect(252, 470, 14, 130);
-    ctx.fillRect(132, 452, 152, 16);
-    ctx.fillRect(148, 482, 120, 10);
+    ctx.fillRect(150, 400, 14, 200);
+    ctx.fillRect(252, 400, 14, 200);
+    ctx.fillRect(132, 382, 152, 16);
+    ctx.fillRect(148, 412, 120, 10);
     // Paper lanterns hanging at both edges.
     for (const lx of [90, 1190]) {
       ctx.strokeStyle = '#241428'; ctx.lineWidth = 3;
@@ -93,20 +97,34 @@ export function createRenderer(canvas) {
     ctx.fillRect(636, GROUND_Y + 8, 8, 10);
   }
 
+  // Mix a colour toward white (amt 0..1). A hit tints the fighter pale
+  // instead of bleaching them into an unreadable white blob (v1's flaw).
+  function lighten(hex, amt) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = Math.round(((n >> 16) & 255) + (255 - ((n >> 16) & 255)) * amt);
+    const g = Math.round(((n >> 8) & 255) + (255 - ((n >> 8) & 255)) * amt);
+    const b = Math.round((n & 255) + (255 - (n & 255)) * amt);
+    return `rgb(${r},${g},${b})`;
+  }
+
   // One fighter, drawn facing right in local space (the caller flips for
   // facing left). Origin is the feet; y goes up as negative. `f` carries
   // state, stateT, flashT, burn/slow timers and its colour table.
+  // The whole body is drawn through RENDER_SCALE, so the fighter fills
+  // ~30% of the frame while body.w/body.h (the hitbox) stay v1-sized.
   function drawFighter(f) {
     const c = f.def.colours;
     const flash = f.flashT > 0;
-    const col = (normal) => (flash ? '#ffffff' : normal);
+    let outlineMode = false;
+    const col = (normal) => (outlineMode ? c.accent : flash ? lighten(normal, 0.4) : normal);
     const h = f.def.body.h;
     const bulky = f.def.id === 'ember';
-    const torsoW = bulky ? 52 : 38;
-    const legW = bulky ? 15 : 11;
+    // v2 silhouettes: Ember wider and heavier, Frost slimmer and sharper.
+    const torsoW = bulky ? 60 : 34;
+    const legW = bulky ? 17 : 10;
     ctx.save();
     ctx.translate(f.x, f.y);
-    ctx.scale(f.facing, 1);
+    ctx.scale(f.facing * RENDER_SCALE, RENDER_SCALE);
     const bob = f.state === 'idle' ? Math.sin((frame + (f.def.id === 'ember' ? 0 : 20)) * 0.08) * 2 : 0;
     const crouch = f.state === 'block' || f.state === 'blockstun' ? 14 : 0;
     const lean = f.state === 'hit' ? -0.22 : f.state === 'attack' && f.attackId === 'heavy' ? 0.12 : 0;
@@ -122,9 +140,22 @@ export function createRenderer(canvas) {
     }
     ctx.translate(0, -crouch + bob);
     ctx.rotate(lean);
+    if (flash) {
+      // Coloured outline: the same silhouette, slightly larger, in the
+      // fighter's accent colour behind the body — the hit reads clearly
+      // while Ember stays red and Frost stays blue.
+      outlineMode = true;
+      ctx.save();
+      ctx.translate(0, -h * 0.03);
+      ctx.scale(1.09, 1.09);
+      drawBodyParts(0, 0);
+      ctx.restore();
+      outlineMode = false;
+    }
     drawBodyParts(0, 0);
     ctx.restore();
     drawStatusOverlays(f);
+    drawHitBurst(f);
 
     function drawBodyParts() {
       const legSwing = f.state === 'walk' ? Math.sin(f.stateT * 0.35) * 12 : 0;
@@ -168,12 +199,14 @@ export function createRenderer(canvas) {
       ctx.fillRect(8, -h + 14, 5, 4);
       ctx.fillRect(16, -h + 14, 4, 3);
       if (f.def.id === 'ember') {
-        // Flame hair + headband.
+        // Flame hair + headband — taller, wilder spikes in v2 so Ember's
+        // silhouette reads as fire even at a glance.
         ctx.fillStyle = col(c.hair);
-        ctx.beginPath(); ctx.moveTo(-14, -h + 10);
-        ctx.lineTo(-18, -h - 12); ctx.lineTo(-6, -h - 2);
-        ctx.lineTo(0, -h - 16); ctx.lineTo(8, -h - 2);
-        ctx.lineTo(18, -h - 10); ctx.lineTo(16, -h + 8); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-16, -h + 10);
+        ctx.lineTo(-22, -h - 20); ctx.lineTo(-8, -h - 4);
+        ctx.lineTo(-2, -h - 26); ctx.lineTo(6, -h - 6);
+        ctx.lineTo(14, -h - 22); ctx.lineTo(20, -h - 8);
+        ctx.lineTo(24, -h - 14); ctx.lineTo(18, -h + 8); ctx.closePath(); ctx.fill();
         ctx.fillStyle = col(c.belt);
         ctx.fillRect(-14, -h + 4, 32, 6);
       } else {
@@ -186,6 +219,14 @@ export function createRenderer(canvas) {
         ctx.quadraticCurveTo(-14, -h - 22, -10, -h - 2); ctx.closePath(); ctx.fill();
         ctx.fillStyle = col(c.accent);
         rr(ctx, -torsoW / 2 + 2, -h + 40, torsoW - 4, 7, 3); ctx.fill();
+        // Ice crystals rising from the shoulders — Frost's sharp silhouette.
+        ctx.fillStyle = col(c.accent);
+        for (const sx of [-torsoW / 2 + 2, torsoW / 2 - 2]) {
+          ctx.beginPath();
+          ctx.moveTo(sx, -h + 26); ctx.lineTo(sx + 5, -h + 38);
+          ctx.lineTo(sx, -h + 50); ctx.lineTo(sx - 5, -h + 38);
+          ctx.closePath(); ctx.fill();
+        }
       }
     }
 
@@ -248,18 +289,45 @@ export function createRenderer(canvas) {
     }
   }
 
+  // Star burst at the impact point while a fighter flashes: the hit
+  // lands visibly at the chest without hiding who got hit.
+  function drawHitBurst(f) {
+    if (f.flashT <= 0 || f.state === 'ko') return;
+    const w = f.def.body.w * RENDER_SCALE;
+    const hh = f.def.body.h * RENDER_SCALE;
+    const cx = f.x + f.facing * w * 0.22;
+    const cy = f.y - hh * 0.62;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, f.flashT / 2);
+    ctx.strokeStyle = '#ffe066';
+    ctx.lineWidth = 4;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + 0.4;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * 12, cy + Math.sin(a) * 12);
+      ctx.lineTo(cx + Math.cos(a) * 30, cy + Math.sin(a) * 30);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
   function drawStatusOverlays(f) {
-    // Frost's chill: a pale blue wash while slowed.
+    // Frost's chill: a pale blue wash while slowed. Sized to the DRAWN
+    // (scaled) body, not the logical one.
+    const w = f.def.body.w * RENDER_SCALE;
+    const h = f.def.body.h * RENDER_SCALE;
     if (f.slowT > 0) {
       ctx.fillStyle = 'rgba(127,212,255,0.28)';
-      ctx.fillRect(f.x - f.def.body.w / 2 - 4, f.y - f.def.body.h - 8, f.def.body.w + 8, f.def.body.h + 8);
+      ctx.fillRect(f.x - w / 2 - 6, f.y - h - 12, w + 12, h + 12);
     }
     // Ember's burn: little flames licking up.
     if (f.burnT > 0) {
       ctx.fillStyle = '#ff7b1c';
       for (let i = 0; i < 3; i++) {
-        const fx = f.x - 14 + i * 14 + Math.sin(frame * 0.3 + i) * 3;
-        const fy = f.y - f.def.body.h - 6 - ((frame * 0.7 + i * 13) % 18);
+        const fx = f.x - w * 0.22 + i * w * 0.22 + Math.sin(frame * 0.3 + i) * 3;
+        const fy = f.y - h - 8 - ((frame * 0.7 + i * 13) % 18);
         ctx.beginPath();
         ctx.moveTo(fx - 5, fy); ctx.lineTo(fx, fy - 10); ctx.lineTo(fx + 5, fy);
         ctx.closePath(); ctx.fill();
@@ -268,22 +336,58 @@ export function createRenderer(canvas) {
   }
 
   function drawProjectiles(projectiles) {
+    // Projectiles are drawn ~2x bigger than v1, with a flame/glitter
+    // trail, and lifted to the bigger fighters' visual chest height
+    // (their logic position and hitbox are unchanged).
     for (const p of projectiles) {
+      const y = p.y - PROJECTILE_DRAW_LIFT;
+      const dir = Math.sign(p.vx) || 1;
       if (p.kind === 'fireball') {
+        // Flame trail: shrinking embers behind the orb.
+        for (let i = 4; i >= 1; i--) {
+          ctx.globalAlpha = 0.26 - i * 0.04;
+          ctx.fillStyle = i % 2 ? '#ff7b1c' : '#ffb347';
+          ctx.beginPath();
+          ctx.arc(p.x - dir * i * 26, y + Math.sin(frame * 0.5 + i) * 4, 22 - i * 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
         ctx.fillStyle = 'rgba(255,123,28,0.35)';
-        ctx.beginPath(); ctx.arc(p.x - p.vx * 2, p.y, 20, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x - dir * 14, y, 40, 0, Math.PI * 2); ctx.fill();
+        // Flame licks flickering around the orb.
         ctx.fillStyle = '#ff7b1c';
-        ctx.beginPath(); ctx.arc(p.x, p.y, 15 + Math.sin(frame * 0.5) * 2, 0, Math.PI * 2); ctx.fill();
+        for (let i = 0; i < 5; i++) {
+          const a = frame * 0.15 + (i / 5) * Math.PI * 2;
+          ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * 26, y + Math.sin(a) * 26, 9, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.beginPath(); ctx.arc(p.x, y, 30 + Math.sin(frame * 0.5) * 3, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#ffe066';
-        ctx.beginPath(); ctx.arc(p.x, p.y, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, y, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(p.x, y, 7, 0, Math.PI * 2); ctx.fill();
       } else {
+        // Ice shard: a big spinning crystal with a glitter trail.
+        for (let i = 3; i >= 1; i--) {
+          ctx.globalAlpha = 0.32 - i * 0.08;
+          ctx.fillStyle = '#7fd4ff';
+          ctx.save();
+          ctx.translate(p.x - dir * i * 30, y);
+          ctx.rotate(Math.PI / 4 + (p.t - i * 3) * 0.25);
+          ctx.fillRect(-10, -10, 20, 20);
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = 'rgba(127,212,255,0.3)';
+        ctx.beginPath(); ctx.arc(p.x, y, 34, 0, Math.PI * 2); ctx.fill();
         ctx.save();
-        ctx.translate(p.x, p.y);
+        ctx.translate(p.x, y);
         ctx.rotate(Math.PI / 4 + p.t * 0.25);
         ctx.fillStyle = '#7fd4ff';
-        ctx.fillRect(-13, -13, 26, 26);
+        ctx.fillRect(-24, -24, 48, 48);
         ctx.fillStyle = '#e8fbff';
-        ctx.fillRect(-6, -6, 12, 12);
+        ctx.fillRect(-11, -11, 22, 22);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-4, -4, 8, 8);
         ctx.restore();
       }
     }
@@ -336,19 +440,29 @@ export function createRenderer(canvas) {
     text(ctx, String(secs), 640, 48, '900 30px "Arial Black", Arial, sans-serif', secs <= 10 ? '#ff6b5e' : '#ffffff', 'center');
     text(ctx, 'ROUND ' + g.round, 640, 92, '900 18px "Arial Black", Arial, sans-serif', '#ffd166', 'center', 'rgba(20,8,4,0.9)');
 
-    // Meter bars above the button strip.
+    // Meter bars above the button strip. The labels are drawn AFTER the
+    // fighters (HUD is always last) with a dark stroke, so a body lying
+    // on the floor in a KO can never wash the text out the way v1's flat
+    // white label did.
     for (const [f, x, align] of [[f1, 24, 'left'], [f2, 916, 'left']]) {
-      text(ctx, f.def.specialName + (f.meter >= SPECIAL_COST ? ' — READY!' : ''), x, 622, '900 15px Arial, sans-serif', f.meter >= SPECIAL_COST ? '#ffd166' : 'rgba(255,255,255,0.75)', 'left');
+      text(ctx, f.def.specialName + (f.meter >= SPECIAL_COST ? ' — READY!' : ''), x, 620, '900 17px Arial, sans-serif', f.meter >= SPECIAL_COST ? '#ffd166' : '#ffffff', 'left', 'rgba(20,8,4,0.95)');
       ctx.fillStyle = 'rgba(12,6,10,0.8)';
       rr(ctx, x, 630, 340, 12, 6); ctx.fill();
       ctx.fillStyle = f.meter >= SPECIAL_COST ? f.def.colours.glow : f.def.colours.bar;
       if (f.meter > 0) { rr(ctx, x, 630, 340 * (f.meter / MAX_METER), 12, 6); ctx.fill(); }
     }
-    // Combo callout next to whoever is landing hits.
+    // Combo callout next to whoever is landing hits — bigger in v2, above
+    // the bigger fighters' heads, with a scale pop right after each hit.
     for (const f of [f1, f2]) {
       if (f.comboHits >= 2) {
-        const cx = f.x < 640 ? f.x + 90 : f.x - 90;
-        text(ctx, f.comboHits + ' HITS!', cx, f.y - f.def.body.h - 58, '900 30px "Arial Black", Arial, sans-serif', '#ff9d00', 'center', 'rgba(20,8,4,0.9)');
+        const cx = f.x < 640 ? f.x + 110 : f.x - 110;
+        const cy = f.y - f.def.body.h * RENDER_SCALE - 66;
+        const pop = 1 + Math.max(0, (f.comboTimer - 60) / 12) * 0.2;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(pop, pop);
+        text(ctx, f.comboHits + ' HITS!', 0, 0, '900 46px "Arial Black", Arial, sans-serif', '#ff9d00', 'center', 'rgba(20,8,4,0.95)');
+        ctx.restore();
       }
     }
   }

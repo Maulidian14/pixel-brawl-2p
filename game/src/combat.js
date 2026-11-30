@@ -3,7 +3,7 @@
 // frames, only once per swing, and only inside its range — so a jab and a
 // heavy really are different moves (criterion 2), and a block that is up in
 // time really does read (criterion 3).
-import { COMBO_WINDOW_FRAMES, GROUND_Y } from './config.js';
+import { COMBO_WINDOW_FRAMES, GROUND_Y, PROJECTILE_DRAW_LIFT, RENDER_SCALE } from './config.js';
 
 export function createCombat() {
   const projectiles = [];
@@ -27,15 +27,18 @@ export function createCombat() {
   function applyStrike(attacker, defender, move, fx, kind) {
     const facingAttacker = (attacker.x - defender.x) >= 0 ? 1 : -1;
     const blocked = defender.isBlocking() && defender.facing === facingAttacker;
-    const cx = defender.x - defender.facing * (defender.def.body.w / 2);
-    const cy = defender.y - defender.def.body.h * 0.62;
+    // Spark / damage-number positions only: they track the DRAWN (scaled)
+    // body so the burst sits on the visible chest and the number floats
+    // above the visible head. Hitboxes (hurtBox/attackBox) are untouched.
+    const cx = defender.x - defender.facing * (defender.def.body.w * RENDER_SCALE / 2);
+    const cy = defender.y - defender.def.body.h * RENDER_SCALE * 0.62;
     if (blocked) {
       defender.takeBlock(move.chip, move.push, move.blockstun, attacker.x);
       defender.addMeter(3);
       fx.spark(cx, cy, 'block', 1);
       fx.sound('block');
       fx.shake(2);
-      fx.damageNumber(defender.x, defender.y - defender.def.body.h - 14, 'BLOCK', '#9fe8ff');
+      fx.damageNumber(defender.x, defender.y - defender.def.body.h * RENDER_SCALE - 14, 'BLOCK', '#9fe8ff');
       return true;
     }
     defender.takeHit(move.damage, move.push, move.hitstun, attacker.x);
@@ -45,10 +48,9 @@ export function createCombat() {
     defender.addMeter(4);
     hitstop = Math.max(hitstop, move.hitstop);
     fx.spark(cx, cy, kind, move.damage >= 11 ? 2 : move.damage >= 10 ? 1 : 0);
-    fx.damageNumber(defender.x, defender.y - defender.def.body.h - 14, String(move.damage), '#ffe066');
-    if (attacker.comboHits >= 2) {
-      fx.damageNumber(attacker.x, attacker.y - attacker.def.body.h - 44, attacker.comboHits + ' HITS!', '#ff9d00');
-    }
+    fx.damageNumber(defender.x, defender.y - defender.def.body.h * RENDER_SCALE - 14, String(move.damage), '#ffe066');
+    // The "X HITS!" callout is drawn once by the HUD (render.js); spawning
+    // it here too printed it twice in live play.
     fx.sound('hit');
     fx.shake(move.damage >= 11 ? 7 : 3);
     if (kind === 'fireball') { defender.burnT = 90; defender.burnTick = 0; fx.spark(cx, cy, 'burn', 1); }
@@ -114,7 +116,7 @@ export function createCombat() {
         if (foe.state !== 'ko' && boxesOverlap(box, hurtBox(foe))) {
           const mv = p.owner.def.moves.special;
           applyStrike(p.owner, foe, mv, fx, p.kind);
-          fx.spark(p.x, p.y, p.kind, 2);
+          fx.spark(p.x, p.y - PROJECTILE_DRAW_LIFT, p.kind, 2);
           projectiles.splice(i, 1);
         }
       }

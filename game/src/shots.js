@@ -10,7 +10,9 @@ export function stageShot(name, g) {
   combat.reset();
   if (name === 'title') {
     g.screen = 'title';
-    f1.resetMatch(320); f2.resetMatch(960);
+    // v2: the bigger fighters stand wider apart so their heads clear the
+    // centred control lines instead of hiding behind them.
+    f1.resetMatch(210); f2.resetMatch(1070);
     f1.state = 'idle'; f2.state = 'idle';
     f1.facing = 1; f2.facing = -1;
     return;
@@ -25,12 +27,14 @@ export function stageShot(name, g) {
     f1.roundsWon = 0; f2.roundsWon = 0;
     // Ember mid heavy-kick, Frost reeling from the hit: spark, damage
     // number and a 2-hit combo callout all in one readable frame.
+    // v2: spark at the bigger Frost's visual chest, number above her
+    // visible head (scaled heights, not the old logical ones).
     f1.state = 'attack'; f1.attackId = 'heavy'; f1.stateT = 10; f1.facing = 1;
     f2.state = 'hit'; f2.stateT = 4; f2.flashT = 4; f2.facing = -1;
     f1.comboHits = 2; f1.comboTimer = 60;
-    effects.spark(648, GROUND_Y - 96, 'strike', 2);
-    effects.spark(648, GROUND_Y - 96, 'strike', 1);
-    effects.damageNumber(665, GROUND_Y - 165, '13', '#ffe066');
+    effects.spark(648, GROUND_Y - 132, 'strike', 2);
+    effects.spark(648, GROUND_Y - 132, 'strike', 1);
+    effects.damageNumber(665, GROUND_Y - 240, '13', '#ffe066');
     // The "2 HITS!" callout is drawn by the HUD from comboHits; adding it
     // here too printed it twice on top of itself.
     g.banner = null;
@@ -50,7 +54,8 @@ export function stageShot(name, g) {
     combat.projectiles.push({
       x: 640, y: GROUND_Y - 96, vx: 7, owner: f1, kind: 'fireball', damage: 12, t: 6,
     });
-    effects.spark(640, GROUND_Y - 96, 'fireball', 1);
+    // Spark at the fireball's DRAWN centre (lifted to visual chest height).
+    effects.spark(640, GROUND_Y - 138, 'fireball', 1);
     g.banner = null;
     return;
   }
@@ -70,5 +75,5 @@ export function stageShot(name, g) {
   }
   // Unknown shot name: fall back to the title.
   g.screen = 'title';
-  f1.resetMatch(320); f2.resetMatch(960);
+  f1.resetMatch(210); f2.resetMatch(1070);
 }

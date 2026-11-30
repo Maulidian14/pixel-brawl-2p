@@ -93,13 +93,21 @@ export function createEffects() {
       ctx.globalAlpha = 1;
       ctx.textAlign = 'center';
       for (const n of numbers) {
+        // v2: numbers are ~1.5x bigger (40px) and pop in at 1.45x scale on
+        // the first frames, so the damage reads clearly in a screenshot.
         ctx.globalAlpha = Math.min(1, n.life / 18);
-        ctx.font = '900 26px "Arial Black", Arial, sans-serif';
-        ctx.lineWidth = 5;
+        const age = 42 - n.life;
+        const s = age < 8 ? 1.45 - (age / 8) * 0.45 : 1;
+        ctx.save();
+        ctx.translate(n.x, n.y);
+        ctx.scale(s, s);
+        ctx.font = '900 40px "Arial Black", Arial, sans-serif';
+        ctx.lineWidth = 7;
         ctx.strokeStyle = 'rgba(20,8,4,0.85)';
-        ctx.strokeText(n.text, n.x, n.y);
+        ctx.strokeText(n.text, 0, 0);
         ctx.fillStyle = n.colour;
-        ctx.fillText(n.text, n.x, n.y);
+        ctx.fillText(n.text, 0, 0);
+        ctx.restore();
       }
       ctx.globalAlpha = 1;
     },
