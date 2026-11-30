@@ -84,6 +84,7 @@
 - Catatan untuk koordinator: audit menyebut 2 hal di luar cakupan tugas v2 ini — (a) shot matchEnd best-of-3 tidak ada di screenshot (minor), (b) "14 tombol bawah berisik" — keduanya TIDAK diubah; butuh keputusan koordinator bila mau disentuh di Final.
 - Builder TIDAK bundle/check/submit (tugas koordinator).
 
+
 ## v3 build — 30 Nov 2026 ~13:15–14:20 WIB (submit #3 of max 3, TERAKHIR, Final cutoff 19:00 WIB)
 - R3 result (live, cek koordinator 30 Nov 13:08 WIB): v2 #725/6.709, skor 53,9096% (naik dari R2 #2.830/51,33%; +2.105 rank, +2,58 poin). Proyeksi proxy 62–72 TERBUKTI ketinggian — juri live lebih ketat.
 - Semua perubahan v3 RENDER-ONLY: hitbox/range/damage/kecepatan (MOVES, body.w/body.h) TIDAK disentuh. Semua perbaikan v2 dipertahankan.
@@ -107,4 +108,18 @@
   - `screenshots/` — 4 shot diregenerate: 1-fight.jpg 78.114 B (shard cyan jelas di udara, celah bersih, timer 40), 2-title.jpg 99.192 B (sha256 e3d88f1d… — BYTE-IDENTIK dengan v3, staging title tak tersentuh), 3-special.jpg 74.213 B (Round 2, fireball, timer 33), 4-match.jpg 57.695 B ("2–1" emas besar bersih di atas REMATCH). Urutan galeri: 1 Aksi Ice Shard → 2 Title → 3 Aksi Round 2 → 4 Menang 2–1. Diverifikasi visual satu per satu.
 - Playtest penuh (`playtest.mjs all`): 22/22 LOLOS (30 Nov ~14:00 WIB), 0 failed, tanpa page exception — termasuk match end live + rematch + 4 shot staging.
 - `main.ts` lokal: exit 0, `out/dossier.json` 490.881 B. Total game+screenshots 384.443 B (~0,37 MiB, < 1,5 MiB); tiap screenshot ≤256 KiB.
+- Builder TIDAK bundle/check/submit (tugas koordinator).
+
+## v3.2 build — 30 Nov 2026 ~14:05–14:10 WIB (revisi mikro terakhir, submit Final TERAKHIR, cutoff 19:00 WIB)
+- Keputusan pengguna 30 Nov 14:01 WIB: perbaiki teks canvas title "PIXEL BRAWL" → "EMBER VS FROST" + re-shoot Shot 2 saja. Paket final mode siap-kirim; SUBMIT DIKUNCI jam 17:45 WIB (maks 18:15).
+- SATU-SATUNYA perubahan kode (RENDER-ONLY): `game/src/render.js:534` (drawTitle) — teks `'PIXEL BRAWL'` → `'EMBER VS FROST'`. Spesifikasi dipertahankan persis: `900 96px "Arial Black"`, centered x=640, y=128, fill `#ffd166`, stroke `rgba(20,8,4,0.95)`. TIDAK disentuh: `game/src/config.js` (blurb Frost "chilling shard" SENGAJA dibiarkan), CSS panel tombol, staging shot 1/3/4, README, judul submit, gameplay (MOVES, body.w/h, hitbox, damage, speed). Tidak ada fitur baru.
+- Screenshots: HANYA `2-title.jpg` yang berubah (103.516 B, sha256 `87b175c934f72637c96bce6e1c405264996c2066825767623ba82cb278484523`). Shot 1/3/4 BYTE-IDENTIK dengan v3.1 (verifikasi sha256 setelah restore dari git — lihat bawah). Playtest `all` sempat me-regenerate 1-fight + 3-special beda beberapa byte (timer/damage, pola yang sama seperti v3.1); keduanya dikembalikan dari commit e2658e3 SETELAH playtest terakhir, lalu sha256 diverifikasi ulang.
+- Verifikasi visual 2-title.jpg (dibaca langsung oleh builder): "EMBER VS FROST" ter-render bersih huruf emas besar, membentang ~x 215–1065 di canvas 1280 — muat dengan margin lebar di kedua sisi, TIDAK overflow, TIDAK terpotong, TIDAK menabrak subtitle (y 196, celah bersih), kartu fighter, atau lampion gantung di pojok. Catatan (bukan cacat): nama "Ember vs Frost" kini muncul dua kali di layar title — sekali besar di judul, sekali di subtitle "EMBER vs FROST — a two-player fighting game" — itu konsekuensi langsung dari perubahan yang diminta pengguna.
+- Playtest penuh (`playtest.mjs all`): 22/22 LOLOS (30 Nov ~14:05 WIB), 0 failed, tanpa page exception — termasuk match end live + rematch + 4 shot staging.
+- `main.ts` lokal: exit 0, `out/dossier.json` 496.652 B. Total game+screenshots 388.770 B (~0,37 MiB, < 1,5 MiB); tiap screenshot ≤256 KiB.
+- sha256 screenshot (sebelum v3.1 → sesudah v3.2):
+  - 1-fight.jpg: `5ef9125b…07203c` → `5ef9125b…07203c` (TETAP)
+  - 2-title.jpg: `e3d88f1d…c5de32` → `87b175c9…84523` (BERUBAH — re-shoot)
+  - 3-special.jpg: `f99ae614…7e1a17ea` → `f99ae614…7e1a17ea` (TETAP)
+  - 4-match.jpg: `10155eed…6607f3` → `10155eed…6607f3` (TETAP)
 - Builder TIDAK bundle/check/submit (tugas koordinator).

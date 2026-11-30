@@ -531,7 +531,7 @@ export function createRenderer(canvas) {
     drawFighter(g.f2);
     ctx.fillStyle = 'rgba(16,6,20,0.55)';
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-    text(ctx, 'PIXEL BRAWL', 640, 128, '900 96px "Arial Black", Arial, sans-serif', '#ffd166', 'center', 'rgba(20,8,4,0.95)');
+    text(ctx, 'EMBER VS FROST', 640, 128, '900 96px "Arial Black", Arial, sans-serif', '#ffd166', 'center', 'rgba(20,8,4,0.95)');
     text(ctx, 'EMBER  vs  FROST  —  a two-player fighting game', 640, 196, '900 26px "Arial Black", Arial, sans-serif', '#ffffff', 'center', 'rgba(20,8,4,0.9)');
     // Fighter cards.
     for (const [f, x] of [[g.f1, 250], [g.f2, 1030]]) {
