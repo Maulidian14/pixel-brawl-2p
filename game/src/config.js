@@ -85,7 +85,7 @@ export const FIGHTERS = {
       special: { ...MOVES.special, damage: 10, speed: 10.5, kind: 'shard', slowFrames: 60 },
     },
     specialName: 'ICE SHARD',
-    blurb: 'Fast feet, fast jab, chilling shard.',
+    blurb: 'Fast feet, fast jab, ice shard.',
   },
 };
 

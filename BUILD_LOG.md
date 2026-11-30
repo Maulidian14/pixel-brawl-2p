@@ -123,3 +123,16 @@
   - 3-special.jpg: `f99ae614…7e1a17ea` → `f99ae614…7e1a17ea` (TETAP)
   - 4-match.jpg: `10155eed…6607f3` → `10155eed…6607f3` (TETAP)
 - Builder TIDAK bundle/check/submit (tugas koordinator).
+
+## v3.3 build — 30 Nov 2026 ~14:15–14:25 WIB (revisi mikro terakhir, submit Final TERAKHIR, cutoff 19:00 WIB)
+- Keputusan pengguna 30 Nov 14:11 WIB: perbaiki blurb kartu Frost "chilling shard" → "ice shard" + re-shoot Shot 2 saja. Paket final mode siap-kirim; SUBMIT DIKUNCI jam 17:45 WIB (maks 18:15).
+- SATU-SATUNYA perubahan kode (teks saja): `game/src/config.js:88` — blurb Frost `'Fast feet, fast jab, chilling shard.'` → `'Fast feet, fast jab, ice shard.'` Teks baru lebih pendek, jadi tidak ada risiko overflow. TIDAK disentuh: gameplay (MOVES, body.w/h, hitbox, damage, speed), CSS panel tombol, staging shot 1/3/4, README, judul submit, teks canvas judul ("EMBER VS FROST" tetap), file lain apa pun. Tidak ada fitur baru.
+- Screenshots: HANYA `2-title.jpg` yang berubah (103.251 B, sha256 `94bf75a20d544a86180dda57f513e6c2c8607db2e77d43a7d92456329631cdd7`). Shot 1/3/4 BYTE-IDENTIK dengan v3.2 (verifikasi sha256 setelah restore dari git — lihat bawah). Playtest `all` sempat me-regenerate 1-fight + 3-special beda beberapa byte (timer/damage, pola yang sama seperti v3.1/v3.2); keduanya dikembalikan dari commit 3f8f3ec SETELAH playtest terakhir, lalu sha256 diverifikasi ulang. Catatan: perintah tugas menulis `git checkout -- screenshots/` — itu TIDAK dipakai apa adanya karena akan ikut mengembalikan shot 2 baru; yang di-restore hanya `screenshots/1-fight.jpg` + `screenshots/3-special.jpg`.
+- Verifikasi visual 2-title.jpg (dibaca langsung oleh builder): blurb baru "Fast feet, fast jab, ice shard." ter-render bersih satu baris di tengah kartu Frost (border biru, kanan), TIDAK overflow, TIDAK terpotong, TIDAK menabrak baris "ICE SHARD · costs 50 meter" di bawahnya. Judul "EMBER VS FROST" tetap, subtitle tetap.
+- Playtest penuh (`playtest.mjs all`): 22/22 LOLOS di run pertama (30 Nov ~14:20 WIB), 0 failed, tanpa page exception — termasuk match end live + rematch + 4 shot staging.
+- sha256 screenshot (v3.2 → v3.3):
+  - 1-fight.jpg: `5ef9125b…07203c` → `5ef9125b…07203c` (TETAP)
+  - 2-title.jpg: `87b175c9…84523` → `94bf75a2…31cdd7` (BERUBAH — re-shoot)
+  - 3-special.jpg: `f99ae614…7e1a17ea` → `f99ae614…7e1a17ea` (TETAP)
+  - 4-match.jpg: `10155eed…6607f3` → `10155eed…6607f3` (TETAP)
+- Builder TIDAK bundle/check/submit (tugas koordinator).
